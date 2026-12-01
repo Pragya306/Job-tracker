@@ -1,258 +1,554 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Job Application Tracker</title>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.5.1/chart.umd.min.js"></script>
+<title>Smart Job Application Tracker</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.4/chart.umd.min.js"></script>
+
 <style>
-  :root {
-    --bg: #0d0f14;
-    --card: #171a21;
-    --card-hover: #1c1f28;
-    --border: #2a2e38;
-    --text: #e8e9ec;
-    --muted: #8a8f9c;
-    --accent: #5b8cff;
-    --accent-dark: #3f68d1;
-    --applied: #5b8cff;
-    --interview: #f2b93b;
-    --offer: #3fcf7f;
-    --rejected: #f2555a;
-    --radius: 12px;
-  }
-  * { box-sizing: border-box; }
-  body {
-    margin: 0;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    background: var(--bg);
-    color: var(--text);
-    min-height: 100vh;
-  }
-  .container { max-width: 960px; margin: 0 auto; padding: 28px 20px 80px; }
-  header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
-  h1 { font-size: 1.35rem; margin: 0; display: flex; align-items: center; gap: 8px; }
-  h2 { font-size: 1.02rem; margin: 0 0 14px; }
-  .card {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 20px;
-    margin-bottom: 18px;
-  }
-  input, select, textarea, button { font-family: inherit; font-size: 0.92rem; }
-  input, select, textarea {
-    background: #10131a;
-    border: 1px solid var(--border);
-    color: var(--text);
-    border-radius: 8px;
-    padding: 9px 11px;
-    width: 100%;
-  }
-  textarea { resize: vertical; min-height: 90px; }
-  label { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 5px; margin-top: 10px; }
-  button {
-    background: var(--accent);
-    color: white;
-    border: none;
-    border-radius: 8px;
-    padding: 10px 16px;
-    cursor: pointer;
-    font-weight: 600;
-    margin-top: 14px;
-    transition: background 0.15s;
-  }
-  button:hover { background: var(--accent-dark); }
-  button.secondary { background: transparent; border: 1px solid var(--border); color: var(--text); }
-  button:disabled { opacity: 0.5; cursor: not-allowed; }
-  .row { display: flex; gap: 10px; }
-  .row > * { flex: 1; }
-  table { width: 100%; border-collapse: collapse; margin-top: 4px; }
-  th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); font-size: 0.86rem; }
-  th { color: var(--muted); font-weight: 500; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.04em; }
-  .badge { display: inline-block; padding: 3px 9px; border-radius: 20px; font-size: 0.74rem; font-weight: 600; }
-  .badge.applied { background: rgba(91,140,255,0.15); color: var(--applied); }
-  .badge.interview { background: rgba(242,185,59,0.15); color: var(--interview); }
-  .badge.offer { background: rgba(63,207,127,0.15); color: var(--offer); }
-  .badge.rejected { background: rgba(242,85,90,0.15); color: var(--rejected); }
-  select.status-select { width: auto; padding: 4px 8px; font-size: 0.78rem; }
-  .hidden { display: none !important; }
-  .muted { color: var(--muted); font-size: 0.85rem; }
-  .error { color: var(--rejected); font-size: 0.85rem; margin-top: 8px; }
-  .success { color: var(--offer); font-size: 0.85rem; margin-top: 8px; }
-  .del-btn { background: transparent; color: var(--rejected); padding: 4px 8px; margin: 0; font-size: 0.78rem; }
-  .del-btn:hover { background: rgba(242,85,90,0.1); }
-  .match-result { margin-top: 16px; padding: 14px; background: #10131a; border-radius: 8px; border: 1px solid var(--border); }
-  .score { font-size: 1.8rem; font-weight: 700; }
-  .keyword-pill { display: inline-block; background: rgba(242,85,90,0.15); color: var(--rejected); padding: 3px 10px; border-radius: 20px; font-size: 0.76rem; margin: 3px 4px 0 0; }
+:root {
+  --bg: #0d0f14;
+  --card: #171a21;
+  --card-hover: #1c1f28;
+  --border: #2a2e38;
+  --text: #e8e9ec;
+  --muted: #8a8f9c;
+  --accent: #5b8cff;
+  --accent-dark: #3f68d1;
+  --applied: #5b8cff;
+  --interview: #f2b93b;
+  --offer: #3fcf7f;
+  --rejected: #f2555a;
+  --radius: 12px;
+}
 
-  .nav-tabs { display: flex; gap: 4px; margin-bottom: 20px; border-bottom: 1px solid var(--border); }
-  .nav-tab {
-    padding: 10px 18px; cursor: pointer; font-size: 0.88rem; color: var(--muted);
-    border-bottom: 2px solid transparent; margin-bottom: -1px; font-weight: 500;
-  }
-  .nav-tab.active { color: var(--text); border-bottom-color: var(--accent); }
-  .nav-tab:hover:not(.active) { color: var(--text); }
+* { box-sizing: border-box; }
 
-  .auth-tabs { display: flex; gap: 6px; margin-bottom: 16px; }
-  .auth-tab { padding: 8px 14px; border-radius: 8px; cursor: pointer; font-size: 0.85rem; color: var(--muted); }
-  .auth-tab.active { background: var(--card-hover); color: var(--text); border: 1px solid var(--border); }
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+}
 
-  .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-bottom: 18px; }
-  .stat-box { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; }
-  .stat-value { font-size: 1.7rem; font-weight: 700; }
-  .stat-label { font-size: 0.76rem; color: var(--muted); margin-top: 4px; }
+.container {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 28px 20px 80px;
+}
 
-  .chart-wrap { position: relative; height: 220px; }
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
 
-  .mode-toggle { display: flex; gap: 6px; margin-bottom: 10px; }
-  .mode-btn {
-    flex: 1; padding: 8px; text-align: center; border-radius: 8px; cursor: pointer;
-    font-size: 0.82rem; background: #10131a; border: 1px solid var(--border); color: var(--muted);
-  }
-  .mode-btn.active { background: rgba(91,140,255,0.12); color: var(--accent); border-color: var(--accent); }
-  .file-drop {
-    border: 1.5px dashed var(--border); border-radius: 8px; padding: 20px; text-align: center;
-    cursor: pointer; color: var(--muted); font-size: 0.85rem;
-  }
-  .file-drop:hover { border-color: var(--accent); color: var(--text); }
-  .file-drop.has-file { border-color: var(--offer); color: var(--offer); }
+h1 {
+  font-size: 1.35rem;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+h2 {
+  font-size: 1.02rem;
+  margin: 0 0 14px;
+}
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  margin-bottom: 18px;
+}
+
+input, select, textarea, button {
+  font-family: inherit;
+  font-size: 0.92rem;
+}
+
+input, select, textarea {
+  background: #10131a;
+  border: 1px solid var(--border);
+  color: var(--text);
+  border-radius: 8px;
+  padding: 9px 11px;
+  width: 100%;
+}
+
+textarea {
+  resize: vertical;
+  min-height: 90px;
+}
+
+label {
+  display: block;
+  font-size: 0.78rem;
+  color: var(--muted);
+  margin-bottom: 5px;
+  margin-top: 10px;
+}
+
+button {
+  background: var(--accent);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 10px 16px;
+  cursor: pointer;
+  font-weight: 600;
+  margin-top: 14px;
+  transition: background 0.15s;
+}
+
+button:hover { background: var(--accent-dark); }
+
+button.secondary {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text);
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.row {
+  display: flex;
+  gap: 10px;
+}
+
+.row > * { flex: 1; }
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 4px;
+}
+
+th, td {
+  text-align: left;
+  padding: 10px 8px;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.86rem;
+}
+
+th {
+  color: var(--muted);
+  font-weight: 500;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.badge {
+  display: inline-block;
+  padding: 3px 9px;
+  border-radius: 20px;
+  font-size: 0.74rem;
+  font-weight: 600;
+}
+
+.badge.applied {
+  background: rgba(91,140,255,0.15);
+  color: var(--applied);
+}
+
+.badge.interview {
+  background: rgba(242,185,59,0.15);
+  color: var(--interview);
+}
+
+.badge.offer {
+  background: rgba(63,207,127,0.15);
+  color: var(--offer);
+}
+
+.badge.rejected {
+  background: rgba(242,85,90,0.15);
+  color: var(--rejected);
+}
+
+select.status-select {
+  width: auto;
+  padding: 4px 8px;
+  font-size: 0.78rem;
+}
+
+.hidden { display: none !important; }
+
+.muted {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.error {
+  color: var(--rejected);
+  font-size: 0.85rem;
+  margin-top: 8px;
+}
+
+.success {
+  color: var(--offer);
+  font-size: 0.85rem;
+  margin-top: 8px;
+}
+
+.del-btn {
+  background: transparent;
+  color: var(--rejected);
+  padding: 4px 8px;
+  margin: 0;
+  font-size: 0.78rem;
+}
+
+.del-btn:hover { background: rgba(242,85,90,0.1); }
+
+.match-result {
+  margin-top: 16px;
+  padding: 14px;
+  background: #10131a;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+}
+
+.score {
+  font-size: 1.8rem;
+  font-weight: 700;
+}
+
+.keyword-pill {
+  display: inline-block;
+  background: rgba(242,85,90,0.15);
+  color: var(--rejected);
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-size: 0.76rem;
+  margin: 3px 4px 0 0;
+}
+
+.nav-tabs {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 20px;
+  border-bottom: 1px solid var(--border);
+}
+
+.nav-tab {
+  padding: 10px 18px;
+  cursor: pointer;
+  font-size: 0.88rem;
+  color: var(--muted);
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  font-weight: 500;
+}
+
+.nav-tab.active {
+  color: var(--text);
+  border-bottom-color: var(--accent);
+}
+
+.nav-tab:hover:not(.active) { color: var(--text); }
+
+.auth-tabs {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+
+.auth-tab {
+  padding: 8px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.auth-tab.active {
+  background: var(--card-hover);
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.stat-box {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+}
+
+.stat-value {
+  font-size: 1.7rem;
+  font-weight: 700;
+}
+
+.stat-label {
+  font-size: 0.76rem;
+  color: var(--muted);
+  margin-top: 4px;
+}
+
+.chart-wrap {
+  position: relative;
+  height: 220px;
+}
+
+.mode-toggle {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.mode-btn {
+  flex: 1;
+  padding: 8px;
+  text-align: center;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 0.82rem;
+  background: #10131a;
+  border: 1px solid var(--border);
+  color: var(--muted);
+}
+
+.mode-btn.active {
+  background: rgba(91,140,255,0.12);
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.file-drop {
+  border: 1.5px dashed var(--border);
+  border-radius: 8px;
+  padding: 20px;
+  text-align: center;
+  cursor: pointer;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.file-drop:hover {
+  border-color: var(--accent);
+  color: var(--text);
+}
+
+.file-drop.has-file {
+  border-color: var(--offer);
+  color: var(--offer);
+}
+
+@media (max-width: 600px) {
+  .row { flex-direction: column; }
+  .container { padding: 18px 12px 50px; }
+  .nav-tab { padding: 10px 12px; }
+  table { display: block; overflow-x: auto; }
+}
 </style>
 </head>
+
 <body>
 <div class="container">
 
-  <header>
-    <h1>📋 Job Application Tracker</h1>
-    <div id="userBar" class="hidden">
-      <span class="muted" id="userEmail"></span>
-      <button class="secondary" onclick="logout()">Log out</button>
-    </div>
-  </header>
+<header>
+  <h1>📋 Job Application Tracker</h1>
+  <div id="userBar" class="hidden">
+    <span class="muted" id="userEmail"></span>
+    <button class="secondary" onclick="logout()">Log out</button>
+  </div>
+</header>
 
-  <div id="authView" class="card">
-    <div class="auth-tabs">
-      <div class="auth-tab active" id="tabLogin" onclick="switchAuthTab('login')">Log In</div>
-      <div class="auth-tab" id="tabSignup" onclick="switchAuthTab('signup')">Sign Up</div>
-    </div>
-    <label>Email</label>
-    <input type="email" id="authEmail" placeholder="you@example.com">
-    <label>Password</label>
-    <input type="password" id="authPassword" placeholder="••••••••">
-    <button onclick="submitAuth()" id="authSubmitBtn">Log In</button>
-    <div id="authMsg"></div>
-    <p class="muted" style="margin-top:14px;">
-      <input type="text" id="apiBase" value="https://job-tracker-yndl.onrender.com"
-      style="display:inline-block; width:220px; margin-left:6px;" onchange="saveApiBase()">
-    </p>
+<div id="authView" class="card">
+  <div class="auth-tabs">
+    <div class="auth-tab active" id="tabLogin" onclick="switchAuthTab('login')">Log In</div>
+    <div class="auth-tab" id="tabSignup" onclick="switchAuthTab('signup')">Sign Up</div>
   </div>
 
-  <div id="appView" class="hidden">
+  <label>Email</label>
+  <input type="email" id="authEmail" placeholder="you@example.com">
 
-    <div class="nav-tabs">
-      <div class="nav-tab active" id="navDashboard" onclick="switchView('dashboard')">Dashboard</div>
-      <div class="nav-tab" id="navApplications" onclick="switchView('applications')">Applications</div>
-      <div class="nav-tab" id="navMatch" onclick="switchView('match')">Resume Match</div>
-    </div>
+  <label>Password</label>
+  <input type="password" id="authPassword" placeholder="••••••••">
 
-    <div id="viewDashboard">
-      <div class="stats-grid" id="statsGrid"></div>
-      <div class="card">
-        <h2>Applications Over Time</h2>
-        <div class="chart-wrap"><canvas id="timelineChart"></canvas></div>
-      </div>
-      <div class="card">
-        <h2>Status Breakdown</h2>
-        <div class="chart-wrap"><canvas id="statusChart"></canvas></div>
-      </div>
-    </div>
+  <button onclick="submitAuth()" id="authSubmitBtn">Log In</button>
+  <div id="authMsg"></div>
 
-    <div id="viewApplications" class="hidden">
-      <div class="card">
-        <h2>Add Application</h2>
-        <div class="row">
-          <div><label>Company</label><input type="text" id="newCompany" placeholder="e.g. Google"></div>
-          <div><label>Role</label><input type="text" id="newRole" placeholder="e.g. Software Engineer"></div>
-        </div>
-        <div class="row">
-          <div>
-            <label>Status</label>
-            <select id="newStatus">
-              <option value="applied">Applied</option>
-              <option value="interview">Interview</option>
-              <option value="offer">Offer</option>
-              <option value="rejected">Rejected</option>
-            </select>
-          </div>
-          <div><label>Deadline (optional)</label><input type="date" id="newDeadline"></div>
-        </div>
-        <label>Notes (optional)</label>
-        <textarea id="newNotes" placeholder="Referral, interview round, links..."></textarea>
-        <button onclick="createApplication()">Add Application</button>
-        <div id="createMsg"></div>
-      </div>
+  <p class="muted" style="margin-top:14px;">
+    Securely connected to the application server.
+  </p>
+</div>
 
-      <div class="card">
-        <h2>Your Applications</h2>
-        <div class="row" style="margin-bottom: 10px;">
-          <div>
-            <label>Filter by status</label>
-            <select id="filterStatus" onchange="loadApplications()">
-              <option value="">All</option>
-              <option value="applied">Applied</option>
-              <option value="interview">Interview</option>
-              <option value="offer">Offer</option>
-              <option value="rejected">Rejected</option>
-            </select>
-          </div>
-          <div>
-            <label>Sort by</label>
-            <select id="sortBy" onchange="loadApplications()">
-              <option value="created_at">Date Added</option>
-              <option value="deadline">Deadline</option>
-              <option value="company">Company</option>
-            </select>
-          </div>
-        </div>
-        <table id="appsTable">
-          <thead><tr><th>Company</th><th>Role</th><th>Status</th><th>Match</th><th>Deadline</th><th></th></tr></thead>
-          <tbody id="appsTbody"></tbody>
-        </table>
-        <p class="muted" id="emptyState">No applications yet — add your first one above.</p>
-      </div>
-    </div>
+<div id="appView" class="hidden">
 
-    <div id="viewMatch" class="hidden">
-      <div class="card">
-        <h2>🎯 Resume ↔ Job Description Match</h2>
-        <p class="muted">Paste your resume text or upload a PDF, plus a job description, to see your match score and missing keywords.</p>
-
-        <label>Resume Input</label>
-        <div class="mode-toggle">
-          <div class="mode-btn active" id="modeText" onclick="setMatchMode('text')">Paste Text</div>
-          <div class="mode-btn" id="modePdf" onclick="setMatchMode('pdf')">Upload PDF</div>
-        </div>
-
-        <div id="textModeInput">
-          <textarea id="resumeText" placeholder="Paste your resume content here..."></textarea>
-        </div>
-        <div id="pdfModeInput" class="hidden">
-          <div class="file-drop" id="fileDropZone" onclick="document.getElementById('resumeFileInput').click()">
-            📄 Click to choose a PDF resume file
-          </div>
-          <input type="file" id="resumeFileInput" accept="application/pdf" class="hidden" onchange="handleFileSelect()">
-        </div>
-
-        <label>Job Description</label>
-        <textarea id="jobDescText" placeholder="Paste the job description here..."></textarea>
-        <label>Attach to an application (optional)</label>
-        <select id="attachApp"><option value="">— None —</option></select>
-        <button onclick="runMatch()" id="matchBtn">Analyze Match</button>
-        <div id="matchResult"></div>
-      </div>
-    </div>
-
+  <div class="nav-tabs">
+    <div class="nav-tab active" id="navDashboard" onclick="switchView('dashboard')">Dashboard</div>
+    <div class="nav-tab" id="navApplications" onclick="switchView('applications')">Applications</div>
+    <div class="nav-tab" id="navMatch" onclick="switchView('match')">Resume Match</div>
   </div>
+
+  <div id="viewDashboard">
+    <div class="stats-grid" id="statsGrid"></div>
+
+    <div class="card">
+      <h2>Applications Over Time</h2>
+      <div class="chart-wrap">
+        <canvas id="timelineChart"></canvas>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Status Breakdown</h2>
+      <div class="chart-wrap">
+        <canvas id="statusChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div id="viewApplications" class="hidden">
+
+    <div class="card">
+      <h2>Add Application</h2>
+
+      <div class="row">
+        <div>
+          <label>Company</label>
+          <input type="text" id="newCompany" placeholder="e.g. Google">
+        </div>
+        <div>
+          <label>Role</label>
+          <input type="text" id="newRole" placeholder="e.g. Software Engineer">
+        </div>
+      </div>
+
+      <div class="row">
+        <div>
+          <label>Status</label>
+          <select id="newStatus">
+            <option value="applied">Applied</option>
+            <option value="interview">Interview</option>
+            <option value="offer">Offer</option>
+            <option value="rejected">Rejected</option>
+          </select>
+        </div>
+
+        <div>
+          <label>Deadline (optional)</label>
+          <input type="date" id="newDeadline">
+        </div>
+      </div>
+
+      <label>Notes (optional)</label>
+      <textarea id="newNotes" placeholder="Referral, interview round, links..."></textarea>
+
+      <button onclick="createApplication()">Add Application</button>
+      <div id="createMsg"></div>
+    </div>
+
+    <div class="card">
+      <h2>Your Applications</h2>
+
+      <div class="row" style="margin-bottom:10px;">
+        <div>
+          <label>Filter by status</label>
+          <select id="filterStatus" onchange="loadApplications()">
+            <option value="">All</option>
+            <option value="applied">Applied</option>
+            <option value="interview">Interview</option>
+            <option value="offer">Offer</option>
+            <option value="rejected">Rejected</option>
+          </select>
+        </div>
+
+        <div>
+          <label>Sort by</label>
+          <select id="sortBy" onchange="loadApplications()">
+            <option value="created_at">Date Added</option>
+            <option value="deadline">Deadline</option>
+            <option value="company">Company</option>
+          </select>
+        </div>
+      </div>
+
+      <table id="appsTable">
+        <thead>
+          <tr>
+            <th>Company</th>
+            <th>Role</th>
+            <th>Status</th>
+            <th>Match</th>
+            <th>Deadline</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="appsTbody"></tbody>
+      </table>
+
+      <p class="muted" id="emptyState">
+        No applications yet — add your first one above.
+      </p>
+    </div>
+  </div>
+
+  <div id="viewMatch" class="hidden">
+    <div class="card">
+      <h2>🎯 Resume ↔ Job Description Match</h2>
+
+      <p class="muted">
+        Paste your resume text or upload a PDF, plus a job description,
+        to see your match score and missing keywords.
+      </p>
+
+      <label>Resume Input</label>
+
+      <div class="mode-toggle">
+        <div class="mode-btn active" id="modeText" onclick="setMatchMode('text')">Paste Text</div>
+        <div class="mode-btn" id="modePdf" onclick="setMatchMode('pdf')">Upload PDF</div>
+      </div>
+
+      <div id="textModeInput">
+        <textarea id="resumeText" placeholder="Paste your resume content here..."></textarea>
+      </div>
+
+      <div id="pdfModeInput" class="hidden">
+        <div class="file-drop" id="fileDropZone"
+          onclick="document.getElementById('resumeFileInput').click()">
+          📄 Click to choose a PDF resume file
+        </div>
+
+        <input type="file" id="resumeFileInput"
+          accept="application/pdf"
+          class="hidden"
+          onchange="handleFileSelect()">
+      </div>
+
+      <label>Job Description</label>
+      <textarea id="jobDescText" placeholder="Paste the job description here..."></textarea>
+
+      <label>Attach to an application (optional)</label>
+      <select id="attachApp">
+        <option value="">— None —</option>
+      </select>
+
+      <button onclick="runMatch()" id="matchBtn">Analyze Match</button>
+      <div id="matchResult"></div>
+    </div>
+  </div>
+
+</div>
 </div>
 
 <script>
@@ -261,112 +557,165 @@ let userEmail = localStorage.getItem('jobtracker_email') || '';
 let authMode = 'login';
 let matchMode = 'text';
 let selectedFile = null;
+
 let timelineChartInstance = null;
 let statusChartInstance = null;
 
-function apiBase() { return document.getElementById('apiBase').value.replace(/\/$/, ''); }
-function saveApiBase() { localStorage.setItem('jobtracker_api_base', apiBase()); }
+
+// --------------------------------------------------
+// API CONFIGURATION
+// --------------------------------------------------
+
+function apiBase() {
+  return window.location.origin;
+}
 
 window.onload = function() {
-  const savedBase = localStorage.getItem('jobtracker_api_base');
-  if (savedBase) document.getElementById('apiBase').value = savedBase;
   if (token) showApp();
 };
 
+
+// --------------------------------------------------
+// AUTHENTICATION
+// --------------------------------------------------
+
 function switchAuthTab(mode) {
   authMode = mode;
+
   document.getElementById('tabLogin').classList.toggle('active', mode === 'login');
   document.getElementById('tabSignup').classList.toggle('active', mode === 'signup');
-  document.getElementById('authSubmitBtn').textContent = mode === 'login' ? 'Log In' : 'Sign Up';
+
+  document.getElementById('authSubmitBtn').textContent =
+    mode === 'login' ? 'Log In' : 'Sign Up';
+
   document.getElementById('authMsg').innerHTML = '';
 }
 
-function switchView(view) {
-  ['Dashboard', 'Applications', 'Match'].forEach(v => {
-    document.getElementById('nav' + v).classList.toggle('active', v.toLowerCase() === view);
-    document.getElementById('view' + v).classList.toggle('hidden', v.toLowerCase() !== view);
-  });
-  if (view === 'dashboard') loadDashboard();
-  if (view === 'applications') loadApplications();
-}
-
-function setMatchMode(mode) {
-  matchMode = mode;
-  document.getElementById('modeText').classList.toggle('active', mode === 'text');
-  document.getElementById('modePdf').classList.toggle('active', mode === 'pdf');
-  document.getElementById('textModeInput').classList.toggle('hidden', mode !== 'text');
-  document.getElementById('pdfModeInput').classList.toggle('hidden', mode !== 'pdf');
-}
-
-function handleFileSelect() {
-  const input = document.getElementById('resumeFileInput');
-  const zone = document.getElementById('fileDropZone');
-  if (input.files.length > 0) {
-    selectedFile = input.files[0];
-    zone.textContent = `✓ ${selectedFile.name}`;
-    zone.classList.add('has-file');
-  }
-}
 
 async function submitAuth() {
   const email = document.getElementById('authEmail').value.trim();
   const password = document.getElementById('authPassword').value;
   const msgEl = document.getElementById('authMsg');
+
   msgEl.innerHTML = '';
-  if (!email || !password) { msgEl.innerHTML = '<p class="error">Enter email and password.</p>'; return; }
+
+  if (!email || !password) {
+    msgEl.innerHTML = '<p class="error">Enter email and password.</p>';
+    return;
+  }
 
   try {
     if (authMode === 'signup') {
       const res = await fetch(`${apiBase()}/auth/signup`, {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, password })
       });
-      if (!res.ok) { const err = await res.json(); throw new Error(err.detail || 'Signup failed'); }
-      msgEl.innerHTML = '<p class="success">Account created! Logging you in...</p>';
+
+      if (!res.ok) {
+        const err = await res.json();
+        throw new Error(err.detail || 'Signup failed');
+      }
+
+      msgEl.innerHTML =
+        '<p class="success">Account created! Logging you in...</p>';
     }
 
     const loginRes = await fetch(`${apiBase()}/auth/login`, {
-      method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
       body: `username=${encodeURIComponent(email)}&password=${encodeURIComponent(password)}`
     });
-    if (!loginRes.ok) { const err = await loginRes.json(); throw new Error(err.detail || 'Login failed'); }
+
+    if (!loginRes.ok) {
+      const err = await loginRes.json();
+      throw new Error(err.detail || 'Login failed');
+    }
+
     const data = await loginRes.json();
+
     token = data.access_token;
     userEmail = email;
+
     localStorage.setItem('jobtracker_token', token);
     localStorage.setItem('jobtracker_email', email);
+
     showApp();
+
   } catch (e) {
-    msgEl.innerHTML = `<p class="error">${e.message}</p>`;
+    msgEl.innerHTML = `<p class="error">${escapeHtml(e.message)}</p>`;
   }
 }
 
+
 function logout() {
   token = null;
+
   localStorage.removeItem('jobtracker_token');
   localStorage.removeItem('jobtracker_email');
+
   document.getElementById('authView').classList.remove('hidden');
   document.getElementById('appView').classList.add('hidden');
   document.getElementById('userBar').classList.add('hidden');
 }
 
+
 function showApp() {
   document.getElementById('authView').classList.add('hidden');
   document.getElementById('appView').classList.remove('hidden');
   document.getElementById('userBar').classList.remove('hidden');
+
   document.getElementById('userEmail').textContent = userEmail;
+
   switchView('dashboard');
 }
 
+
 function authHeaders() {
-  return { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' };
+  return {
+    'Authorization': `Bearer ${token}`,
+    'Content-Type': 'application/json'
+  };
 }
+
 
 async function apiCall(path, options = {}) {
   const res = await fetch(`${apiBase()}${path}`, options);
-  if (res.status === 401) { logout(); throw new Error('Session expired, please log in again.'); }
+
+  if (res.status === 401) {
+    logout();
+    throw new Error('Session expired, please log in again.');
+  }
+
   return res;
 }
+
+
+// --------------------------------------------------
+// NAVIGATION
+// --------------------------------------------------
+
+function switchView(view) {
+  ['Dashboard', 'Applications', 'Match'].forEach(v => {
+    document.getElementById('nav' + v).classList.toggle(
+      'active',
+      v.toLowerCase() === view
+    );
+
+    document.getElementById('view' + v).classList.toggle(
+      'hidden',
+      v.toLowerCase() !== view
+    );
+  });
+
+  if (view === 'dashboard') loadDashboard();
+  if (view === 'applications') loadApplications();
+}
+
+
+// --------------------------------------------------
+// DASHBOARD
+// --------------------------------------------------
 
 async function loadDashboard() {
   try {
@@ -374,72 +723,147 @@ async function loadDashboard() {
       apiCall('/stats/summary', { headers: authHeaders() }),
       apiCall('/stats/timeline', { headers: authHeaders() })
     ]);
+
+    if (!summaryRes.ok || !timelineRes.ok) {
+      throw new Error('Unable to load dashboard data.');
+    }
+
     const summary = await summaryRes.json();
     const timeline = await timelineRes.json();
+
     renderStatsGrid(summary);
     renderTimelineChart(timeline);
     renderStatusChart(summary);
-  } catch (e) { console.error(e); }
+
+  } catch (e) {
+    console.error(e);
+  }
 }
+
 
 function renderStatsGrid(summary) {
   const grid = document.getElementById('statsGrid');
-  const matchDisplay = summary.average_match_score !== null ? `${summary.average_match_score}%` : '—';
+
+  const matchDisplay =
+    summary.average_match_score !== null
+      ? `${summary.average_match_score}%`
+      : '—';
+
   grid.innerHTML = `
-    <div class="stat-box"><div class="stat-value">${summary.total_applications}</div><div class="stat-label">Total Applications</div></div>
-    <div class="stat-box"><div class="stat-value">${summary.response_rate_percent}%</div><div class="stat-label">Response Rate</div></div>
-    <div class="stat-box"><div class="stat-value">${matchDisplay}</div><div class="stat-label">Avg Match Score</div></div>
-    <div class="stat-box"><div class="stat-value">${summary.status_breakdown.interview || 0}</div><div class="stat-label">Interviews</div></div>
+    <div class="stat-box">
+      <div class="stat-value">${summary.total_applications}</div>
+      <div class="stat-label">Total Applications</div>
+    </div>
+
+    <div class="stat-box">
+      <div class="stat-value">${summary.response_rate_percent}%</div>
+      <div class="stat-label">Response Rate</div>
+    </div>
+
+    <div class="stat-box">
+      <div class="stat-value">${matchDisplay}</div>
+      <div class="stat-label">Avg Match Score</div>
+    </div>
+
+    <div class="stat-box">
+      <div class="stat-value">${summary.status_breakdown.interview || 0}</div>
+      <div class="stat-label">Interviews</div>
+    </div>
   `;
 }
 
+
 function renderTimelineChart(timeline) {
   const ctx = document.getElementById('timelineChart');
+
   if (timelineChartInstance) timelineChartInstance.destroy();
+
   timelineChartInstance = new Chart(ctx, {
     type: 'line',
+
     data: {
       labels: timeline.weeks.map(w => w.week_label),
+
       datasets: [{
         label: 'Applications',
         data: timeline.weeks.map(w => w.count),
         borderColor: '#5b8cff',
         backgroundColor: 'rgba(91,140,255,0.1)',
-        fill: true, tension: 0.3
+        fill: true,
+        tension: 0.3
       }]
     },
+
     options: {
-      responsive: true, maintainAspectRatio: false,
-      plugins: { legend: { display: false } },
+      responsive: true,
+      maintainAspectRatio: false,
+
+      plugins: {
+        legend: { display: false }
+      },
+
       scales: {
-        x: { grid: { color: '#2a2e38' }, ticks: { color: '#8a8f9c' } },
-        y: { grid: { color: '#2a2e38' }, ticks: { color: '#8a8f9c', stepSize: 1 }, beginAtZero: true }
+        x: {
+          grid: { color: '#2a2e38' },
+          ticks: { color: '#8a8f9c' }
+        },
+
+        y: {
+          grid: { color: '#2a2e38' },
+          ticks: { color: '#8a8f9c', stepSize: 1 },
+          beginAtZero: true
+        }
       }
     }
   });
 }
 
+
 function renderStatusChart(summary) {
   const ctx = document.getElementById('statusChart');
+
   const labels = ['applied', 'interview', 'offer', 'rejected'];
-  const colors = { applied: '#5b8cff', interview: '#f2b93b', offer: '#3fcf7f', rejected: '#f2555a' };
+
+  const colors = {
+    applied: '#5b8cff',
+    interview: '#f2b93b',
+    offer: '#3fcf7f',
+    rejected: '#f2555a'
+  };
+
   if (statusChartInstance) statusChartInstance.destroy();
+
   statusChartInstance = new Chart(ctx, {
     type: 'doughnut',
+
     data: {
       labels: labels.map(l => l[0].toUpperCase() + l.slice(1)),
+
       datasets: [{
         data: labels.map(l => summary.status_breakdown[l] || 0),
         backgroundColor: labels.map(l => colors[l]),
         borderWidth: 0
       }]
     },
+
     options: {
-      responsive: true, maintainAspectRatio: false,
-      plugins: { legend: { position: 'right', labels: { color: '#e8e9ec' } } }
+      responsive: true,
+      maintainAspectRatio: false,
+
+      plugins: {
+        legend: {
+          position: 'right',
+          labels: { color: '#e8e9ec' }
+        }
+      }
     }
   });
 }
+
+
+// --------------------------------------------------
+// APPLICATION MANAGEMENT
+// --------------------------------------------------
 
 async function createApplication() {
   const company = document.getElementById('newCompany').value.trim();
@@ -447,172 +871,412 @@ async function createApplication() {
   const status = document.getElementById('newStatus').value;
   const deadline = document.getElementById('newDeadline').value;
   const notes = document.getElementById('newNotes').value.trim();
+
   const msgEl = document.getElementById('createMsg');
   msgEl.innerHTML = '';
 
-  if (!company || !role) { msgEl.innerHTML = '<p class="error">Company and role are required.</p>'; return; }
+  if (!company || !role) {
+    msgEl.innerHTML =
+      '<p class="error">Company and role are required.</p>';
+    return;
+  }
 
   try {
-    const body = { company, role, status, notes: notes || null };
-    if (deadline) body.deadline = new Date(deadline).toISOString();
-    const res = await apiCall('/applications/', { method: 'POST', headers: authHeaders(), body: JSON.stringify(body) });
-    if (!res.ok) throw new Error('Failed to create application');
+    const body = {
+      company,
+      role,
+      status,
+      notes: notes || null
+    };
+
+    if (deadline) {
+      body.deadline = new Date(deadline).toISOString();
+    }
+
+    const res = await apiCall('/applications/', {
+      method: 'POST',
+      headers: authHeaders(),
+      body: JSON.stringify(body)
+    });
+
+    if (!res.ok) {
+      const err = await res.json();
+      throw new Error(err.detail || 'Failed to create application');
+    }
+
     document.getElementById('newCompany').value = '';
     document.getElementById('newRole').value = '';
     document.getElementById('newNotes').value = '';
     document.getElementById('newDeadline').value = '';
+
     msgEl.innerHTML = '<p class="success">Added!</p>';
+
     loadApplications();
+
   } catch (e) {
-    msgEl.innerHTML = `<p class="error">${e.message}</p>`;
+    msgEl.innerHTML = `<p class="error">${escapeHtml(e.message)}</p>`;
   }
 }
+
 
 async function loadApplications() {
   const statusFilter = document.getElementById('filterStatus').value;
   const sortBy = document.getElementById('sortBy').value;
-  let url = `/applications/?sort_by=${sortBy}&order=desc`;
-  if (statusFilter) url += `&status_filter=${statusFilter}`;
+
+  let url = `/applications/?sort_by=${encodeURIComponent(sortBy)}&order=desc`;
+
+  if (statusFilter) {
+    url += `&status_filter=${encodeURIComponent(statusFilter)}`;
+  }
 
   try {
-    const res = await apiCall(url, { headers: authHeaders() });
+    const res = await apiCall(url, {
+      headers: authHeaders()
+    });
+
+    if (!res.ok) {
+      throw new Error('Unable to load applications.');
+    }
+
     const apps = await res.json();
+
     renderApplications(apps);
     populateAttachDropdown(apps);
-  } catch (e) { console.error(e); }
+
+  } catch (e) {
+    console.error(e);
+  }
 }
+
 
 function renderApplications(apps) {
   const tbody = document.getElementById('appsTbody');
+
   tbody.innerHTML = '';
-  document.getElementById('emptyState').classList.toggle('hidden', apps.length > 0);
+
+  document.getElementById('emptyState').classList.toggle(
+    'hidden',
+    apps.length > 0
+  );
 
   apps.forEach(app => {
     const tr = document.createElement('tr');
-    const deadlineStr = app.deadline ? new Date(app.deadline).toLocaleDateString() : '—';
-    const matchStr = app.match_score !== null && app.match_score !== undefined ? `${app.match_score}%` : '—';
+
+    const deadlineStr = app.deadline
+      ? new Date(app.deadline).toLocaleDateString()
+      : '—';
+
+    const matchStr =
+      app.match_score !== null && app.match_score !== undefined
+        ? `${app.match_score}%`
+        : '—';
+
     tr.innerHTML = `
       <td>${escapeHtml(app.company)}</td>
       <td>${escapeHtml(app.role)}</td>
+
       <td>
-        <select class="status-select" onchange="updateStatus(${app.id}, this.value)">
+        <select class="status-select"
+          onchange="updateStatus(${app.id}, this.value)">
+
           <option value="applied" ${app.status === 'applied' ? 'selected' : ''}>Applied</option>
           <option value="interview" ${app.status === 'interview' ? 'selected' : ''}>Interview</option>
           <option value="offer" ${app.status === 'offer' ? 'selected' : ''}>Offer</option>
           <option value="rejected" ${app.status === 'rejected' ? 'selected' : ''}>Rejected</option>
+
         </select>
       </td>
+
       <td>${matchStr}</td>
       <td>${deadlineStr}</td>
-      <td><button class="del-btn" onclick="deleteApplication(${app.id})">Delete</button></td>
+
+      <td>
+        <button class="del-btn"
+          onclick="deleteApplication(${app.id})">
+          Delete
+        </button>
+      </td>
     `;
+
     tbody.appendChild(tr);
   });
 }
 
+
 function populateAttachDropdown(apps) {
   const sel = document.getElementById('attachApp');
+
   const current = sel.value;
+
   sel.innerHTML = '<option value="">— None —</option>';
+
   apps.forEach(app => {
     const opt = document.createElement('option');
+
     opt.value = app.id;
     opt.textContent = `${app.company} — ${app.role}`;
+
     sel.appendChild(opt);
   });
+
   sel.value = current;
 }
 
+
 async function updateStatus(appId, newStatus) {
   try {
-    await apiCall(`/applications/${appId}`, { method: 'PATCH', headers: authHeaders(), body: JSON.stringify({ status: newStatus }) });
-  } catch (e) { console.error(e); }
+    const res = await apiCall(`/applications/${appId}`, {
+      method: 'PATCH',
+      headers: authHeaders(),
+      body: JSON.stringify({ status: newStatus })
+    });
+
+    if (!res.ok) {
+      throw new Error('Unable to update status.');
+    }
+
+  } catch (e) {
+    console.error(e);
+  }
 }
+
 
 async function deleteApplication(appId) {
   if (!confirm('Delete this application?')) return;
+
   try {
-    await apiCall(`/applications/${appId}`, { method: 'DELETE', headers: authHeaders() });
+    const res = await apiCall(`/applications/${appId}`, {
+      method: 'DELETE',
+      headers: authHeaders()
+    });
+
+    if (!res.ok) {
+      throw new Error('Unable to delete application.');
+    }
+
     loadApplications();
-  } catch (e) { console.error(e); }
+
+  } catch (e) {
+    console.error(e);
+  }
 }
 
+
+// --------------------------------------------------
+// RESUME MATCHING
+// --------------------------------------------------
+
+function setMatchMode(mode) {
+  matchMode = mode;
+
+  document.getElementById('modeText').classList.toggle(
+    'active',
+    mode === 'text'
+  );
+
+  document.getElementById('modePdf').classList.toggle(
+    'active',
+    mode === 'pdf'
+  );
+
+  document.getElementById('textModeInput').classList.toggle(
+    'hidden',
+    mode !== 'text'
+  );
+
+  document.getElementById('pdfModeInput').classList.toggle(
+    'hidden',
+    mode !== 'pdf'
+  );
+}
+
+
+function handleFileSelect() {
+  const input = document.getElementById('resumeFileInput');
+  const zone = document.getElementById('fileDropZone');
+
+  if (input.files.length > 0) {
+    selectedFile = input.files[0];
+
+    zone.textContent = `✓ ${selectedFile.name}`;
+    zone.classList.add('has-file');
+  }
+}
+
+
 async function runMatch() {
-  const jobDescText = document.getElementById('jobDescText').value.trim();
-  const attachId = document.getElementById('attachApp').value;
-  const resultEl = document.getElementById('matchResult');
-  const btn = document.getElementById('matchBtn');
+  const jobDescText =
+    document.getElementById('jobDescText').value.trim();
+
+  const attachId =
+    document.getElementById('attachApp').value;
+
+  const resultEl =
+    document.getElementById('matchResult');
+
+  const btn =
+    document.getElementById('matchBtn');
+
   resultEl.innerHTML = '';
 
-  if (!jobDescText) { resultEl.innerHTML = '<p class="error">Paste a job description.</p>'; return; }
+  if (!jobDescText) {
+    resultEl.innerHTML =
+      '<p class="error">Paste a job description.</p>';
+    return;
+  }
 
   if (matchMode === 'text') {
-    const resumeText = document.getElementById('resumeText').value.trim();
-    if (!resumeText) { resultEl.innerHTML = '<p class="error">Paste your resume text.</p>'; return; }
+
+    const resumeText =
+      document.getElementById('resumeText').value.trim();
+
+    if (!resumeText) {
+      resultEl.innerHTML =
+        '<p class="error">Paste your resume text.</p>';
+      return;
+    }
 
     btn.disabled = true;
-    resultEl.innerHTML = '<p class="muted">Analyzing...</p>';
+
+    resultEl.innerHTML =
+      '<p class="muted">Analyzing...</p>';
+
     try {
-      const body = { resume_text: resumeText, job_description: jobDescText };
-      if (attachId) body.application_id = parseInt(attachId);
-      const res = await apiCall('/match/', { method: 'POST', headers: authHeaders(), body: JSON.stringify(body) });
-      if (!res.ok) throw new Error('Match analysis failed');
+      const body = {
+        resume_text: resumeText,
+        job_description: jobDescText
+      };
+
+      if (attachId) {
+        body.application_id = parseInt(attachId);
+      }
+
+      const res = await apiCall('/match/', {
+        method: 'POST',
+        headers: authHeaders(),
+        body: JSON.stringify(body)
+      });
+
+      if (!res.ok) {
+        const err = await res.json();
+        throw new Error(err.detail || 'Match analysis failed');
+      }
+
       renderMatchResult(await res.json());
+
       if (attachId) loadApplications();
+
     } catch (e) {
-      resultEl.innerHTML = `<p class="error">${e.message}</p>`;
+      resultEl.innerHTML =
+        `<p class="error">${escapeHtml(e.message)}</p>`;
+
     } finally {
       btn.disabled = false;
     }
+
   } else {
-    if (!selectedFile) { resultEl.innerHTML = '<p class="error">Choose a PDF resume file.</p>'; return; }
+
+    if (!selectedFile) {
+      resultEl.innerHTML =
+        '<p class="error">Choose a PDF resume file.</p>';
+      return;
+    }
 
     btn.disabled = true;
-    resultEl.innerHTML = '<p class="muted">Extracting text and analyzing...</p>';
+
+    resultEl.innerHTML =
+      '<p class="muted">Extracting text and analyzing...</p>';
+
     try {
       const formData = new FormData();
+
       formData.append('resume_file', selectedFile);
       formData.append('job_description', jobDescText);
-      if (attachId) formData.append('application_id', attachId);
+
+      if (attachId) {
+        formData.append('application_id', attachId);
+      }
 
       const res = await fetch(`${apiBase()}/match/upload`, {
         method: 'POST',
-        headers: { 'Authorization': `Bearer ${token}` },
+        headers: {
+          'Authorization': `Bearer ${token}`
+        },
         body: formData
       });
-      if (res.status === 401) { logout(); throw new Error('Session expired.'); }
-      if (!res.ok) { const err = await res.json(); throw new Error(err.detail || 'Upload failed'); }
+
+      if (res.status === 401) {
+        logout();
+        throw new Error('Session expired.');
+      }
+
+      if (!res.ok) {
+        const err = await res.json();
+        throw new Error(err.detail || 'Upload failed');
+      }
+
       renderMatchResult(await res.json());
+
       if (attachId) loadApplications();
+
     } catch (e) {
-      resultEl.innerHTML = `<p class="error">${e.message}</p>`;
+      resultEl.innerHTML =
+        `<p class="error">${escapeHtml(e.message)}</p>`;
+
     } finally {
       btn.disabled = false;
     }
   }
 }
 
+
 function renderMatchResult(data) {
-  const resultEl = document.getElementById('matchResult');
-  const scoreColor = data.match_score >= 60 ? 'var(--offer)' : data.match_score >= 30 ? 'var(--interview)' : 'var(--rejected)';
+  const resultEl =
+    document.getElementById('matchResult');
+
+  const scoreColor =
+    data.match_score >= 60
+      ? 'var(--offer)'
+      : data.match_score >= 30
+        ? 'var(--interview)'
+        : 'var(--rejected)';
+
   const keywordsHtml = data.missing_keywords.length
-    ? data.missing_keywords.map(k => `<span class="keyword-pill">${escapeHtml(k)}</span>`).join('')
+    ? data.missing_keywords.map(k =>
+        `<span class="keyword-pill">${escapeHtml(k)}</span>`
+      ).join('')
     : '<span class="muted">None — great coverage!</span>';
 
   resultEl.innerHTML = `
     <div class="match-result">
-      <div class="score" style="color:${scoreColor}">${data.match_score}% match</div>
-      <p class="muted" style="margin-top:8px;">Keywords in the job description missing from your resume:</p>
+
+      <div class="score" style="color:${scoreColor}">
+        ${data.match_score}% match
+      </div>
+
+      <p class="muted" style="margin-top:8px;">
+        Keywords in the job description missing from your resume:
+      </p>
+
       <div>${keywordsHtml}</div>
+
     </div>
   `;
 }
 
+
+// --------------------------------------------------
+// HTML ESCAPING
+// --------------------------------------------------
+
 function escapeHtml(str) {
   const div = document.createElement('div');
-  div.textContent = str;
+
+  div.textContent = String(str ?? '');
+
   return div.innerHTML;
 }
+
 </script>
 </body>
 </html>
